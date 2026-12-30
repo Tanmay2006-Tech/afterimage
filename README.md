@@ -1,26 +1,11 @@
 # AFTERIMAGE
 
-A browser playable, original neon grid puzzle. Stage 1 includes movement, walls, waiting, keyboard and touch controls, and a move counter. No dependencies or build step are required.
+A browser playable original neon grid puzzle. Stage 1 includes movement, walls, waiting, keyboard and touch controls, restart, and a move counter. It uses plain HTML, CSS, and JavaScript with no dependencies.
 
-## Run locally
+## Play and test
 
-Open `index.html` in a modern browser. The JavaScript uses native ES modules; if your browser blocks modules from `file://`, run a static server from this folder (for example `python -m http.server 8000`) and open `http://localhost:8000`.
+Open `index.html` in a browser. If local file restrictions prevent scripts from loading, serve this folder with `python -m http.server 8000` and open `http://localhost:8000`. Open `tests.html` to run the browser checks.
 
-## Run the browser tests
+## GitHub Pages
 
-Open `tests.html` using the same method. The page reports individual movement engine checks.
-
-## Publish with GitHub Pages
-
-This folder currently has no Git repository or remote configured. To publish it, create a GitHub repository, then from this folder run:
-
-```sh
-git init
-git add .
-git commit -m "Build AFTERIMAGE Stage 1"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
-git push -u origin main
-```
-
-In the repository, open **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/ (root)`, then save. GitHub will show the public URL on that page when deployment completes. All asset references are relative so project subdirectory URLs work.
+This project is published at https://tanmay2006-tech.github.io/afterimage/ from the `main` branch and repository root. Its references are relative, so it works from a project subdirectory.
