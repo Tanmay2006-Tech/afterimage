@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0e0c13">
   <meta name="description" content="AFTERIMAGE: outsmart a sassy god, and your own past. A time-loop grid puzzle.">
   <title>AFTERIMAGE</title>
+  <link rel="icon" type="image/png" href="./assets/afterimage-logo.png">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./src/logic.js"></script>
   <script defer src="./src/hints.js"></script>
@@ -18,9 +19,9 @@
   <section id="start-screen" class="overlay title-screen" aria-labelledby="start-title">
     <canvas class="ambient" aria-hidden="true"></canvas>
     <div class="title-layout">
-      <div class="orbit-space" aria-hidden="true"></div>
+      <div class="orbit-space"><img class="brand-logo" src="./assets/afterimage-logo.png" alt="AFTERIMAGE logo: a glowing time loop with echoes trailing behind the player"></div>
       <div class="title-copy">
-        <h1 id="start-title" class="logo" data-text="AFTERIMAGE">AFTERIMAGE<span aria-hidden="true" data-text="AFTERIMAGE"></span></h1>
+        <h1 id="start-title" class="sr-only">AFTERIMAGE</h1>
         <p class="tagline">Outsmart a sassy god, and your own past.</p>
         <p class="objective">Five rooms. About five minutes. Each echo remembers your moves. Hold switches with your past, find the exit, and keep the momentum going.</p>
         <p class="one-sitting"><span aria-hidden="true">✦</span> A complete little adventure in one sitting <span class="run-time">≈ 5 MIN</span></p>
@@ -143,7 +144,7 @@
   <section id="victory-screen" class="overlay victory-screen" aria-labelledby="victory-title" hidden>
     <canvas class="ambient" aria-hidden="true"></canvas>
     <div class="victory-layout">
-      <div class="orbit-space" aria-hidden="true"></div>
+      <div class="orbit-space"><img class="brand-logo brand-logo-small" src="./assets/afterimage-logo.png" alt="AFTERIMAGE logo"></div>
       <h1 id="victory-title" class="logo logo-small" data-text="Loop broken">Loop broken<span aria-hidden="true" data-text="Loop broken"></span></h1>
       <p class="victory-god">“You escaped. How inconveniently impressive.”</p>
       <table class="stats">
