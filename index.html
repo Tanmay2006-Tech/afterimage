@@ -3,59 +3,161 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#080a12">
-  <meta name="description" content="AFTERIMAGE — a tiny neon grid puzzle about one more move.">
-  <title>AFTERIMAGE — One more move.</title>
+  <meta name="theme-color" content="#0e0c13">
+  <meta name="description" content="AFTERIMAGE: outsmart a sassy god, and your own past. A time-loop grid puzzle.">
+  <title>AFTERIMAGE</title>
   <link rel="stylesheet" href="./styles.css">
-  <script defer src="./logic.js"></script>
-  <script defer src="./main.js"></script>
+  <script defer src="./src/logic.js"></script>
+  <script defer src="./src/hints.js"></script>
+  <script defer src="./src/fx.js"></script>
+  <script defer src="./src/main.js"></script>
+  <script defer src="./src/sound.js"></script>
 </head>
-<body>
-  <main class="shell">
-    <header class="topbar">
-      <a class="wordmark" href="./" aria-label="Afterimage home"><span class="mark">A</span> AFTERIMAGE</a>
-      <div class="edition"><span class="live-dot"></span> A LITTLE LOOPING PUZZLE</div>
+<body class="game">
+  <!-- Title screen -->
+  <section id="start-screen" class="overlay title-screen" aria-labelledby="start-title">
+    <canvas class="ambient" aria-hidden="true"></canvas>
+    <div class="title-layout">
+      <div class="orbit-space" aria-hidden="true"></div>
+      <div class="title-copy">
+        <h1 id="start-title" class="logo" data-text="AFTERIMAGE">AFTERIMAGE<span aria-hidden="true" data-text="AFTERIMAGE"></span></h1>
+        <p class="tagline">Outsmart a sassy god, and your own past.</p>
+        <p class="objective">Reach the exit. Loop a run and an echo of you replays it, move for move. Let your echoes hold the switches while you slip through the doors, and don’t walk into yourself.</p>
+        <div class="start-actions">
+          <button id="play" type="button" class="btn btn-primary play">Play</button>
+          <button id="tutorial-open" type="button" class="btn play" aria-keyshortcuts="T">How to play · T</button>
+          <button id="new-game" type="button" class="btn play" hidden>Start over</button>
+        </div>
+        <div id="level-select" class="level-select" role="group" aria-label="Choose a level" hidden></div>
+        <dl class="controls-info">
+          <div class="for-keys"><dt>Keyboard</dt><dd><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>WASD</kbd> move, <kbd>Space</kbd> wait, <kbd>L</kbd> loop, <kbd>Z</kbd> undo, <kbd>R</kbd> restart, <kbd>H</kbd> hint, <kbd>M</kbd> mute</dd></div>
+          <div><dt>Touch</dt><dd>Swipe the board, or use the on-screen buttons</dd></div>
+          <div><dt>Play on</dt><dd>Desktop, tablet or phone. Five levels.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- Keyboard-accessible guided demo -->
+  <section id="tutorial-screen" class="overlay tutorial-screen" aria-labelledby="tutorial-title" hidden>
+    <div class="tutorial-card" role="dialog" aria-modal="true" aria-describedby="tutorial-copy">
+      <p class="level-number" id="tutorial-count">DEMO 1 / 5</p>
+      <h2 id="tutorial-title">One tile at a time</h2>
+      <div class="demo-scene" aria-hidden="true"><span class="demo-player">YOU</span><span class="demo-echo">ECHO</span><span class="demo-switch">A</span><span class="demo-door">A</span><span class="demo-exit">EXIT</span></div>
+      <p id="tutorial-copy"></p>
+      <p class="tutorial-keys">Use <kbd>←</kbd>/<kbd>→</kbd> or <kbd>A</kbd>/<kbd>D</kbd> to move through this demo. <kbd>Enter</kbd> next · <kbd>Esc</kbd> close.</p>
+      <div class="tutorial-actions"><button id="tutorial-close" type="button" class="btn">Back to title · Esc</button><button id="tutorial-next" type="button" class="btn btn-primary">Next · Enter</button></div>
+    </div>
+  </section>
+
+  <!-- Game -->
+  <main class="app" id="app">
+    <header class="top">
+      <button id="home" type="button" class="wordmark" aria-label="Title screen and level select">AFTERIMAGE</button>
+      <ol id="progress" class="progress" aria-label="Level progress"></ol>
+      <div class="moves"><span id="move-count">00</span> <small>moves</small></div>
+      <button id="mute" type="button" class="btn btn-sound" aria-pressed="false" aria-label="Mute sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="slash" d="M16 9l6 6M22 9l-6 6"/></svg>
+        <span id="mute-label">Sound on</span>
+      </button>
     </header>
 
-    <section class="layout" aria-label="Game">
-      <aside class="intro">
-        <p class="eyebrow">A VERY PERSONAL TIME PARADOX</p>
-        <h1>One more<br><span>move.</span></h1>
-        <p class="lede">A smug little god put you in a loop. Find the exit. Try not to give it the satisfaction.</p>
-        <div class="god-card" aria-live="polite">
-          <div class="god-avatar" aria-hidden="true">◉</div>
-          <div><div class="god-label">THE GOD, PROBABLY</div><p id="god-line">Welcome to my perfectly reasonable maze.</p></div>
-          <span class="sparkle" aria-hidden="true">✳</span>
+    <section class="info" aria-label="Level and dialogue">
+      <div class="level-head">
+        <p id="level-number" class="level-number">Level 1 of 5</p>
+        <h2 id="level-name" class="level-name">The warm-up</h2>
+      </div>
+      <p id="status" class="status" role="status">Find the exit.</p>
+      <div id="god" class="god" data-mood="smug">
+        <div class="god-face" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <ellipse class="halo" cx="34" cy="11" rx="17" ry="5"/>
+            <clipPath id="eye-shape"><path d="M7 37Q32 14 57 37Q32 58 7 37Z"/></clipPath>
+            <g clip-path="url(#eye-shape)">
+              <rect class="eye-white" x="0" y="0" width="64" height="64"/>
+              <circle class="iris" cx="34" cy="39" r="9"/>
+              <circle class="pupil" cx="34" cy="39" r="3.5"/>
+              <rect class="lid" x="0" y="4" width="64" height="30"/>
+            </g>
+            <path class="eye-line" d="M7 37Q32 14 57 37Q32 58 7 37Z"/>
+            <path class="brow" d="M13 24Q28 17 52 22"/>
+          </svg>
         </div>
-        <div class="howto">
-          <div class="section-label">THE BASICS <span>01 / 03</span></div>
-          <p><kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to move.</p>
-          <p><kbd>SPACE</kbd> to wait. Find the glowing exit. Walls are rude; they do not move.</p>
-        </div>
-        <div class="device-note"><span>⌘</span> Keyboard or touch · laptop or phone</div>
-      </aside>
-
-      <section class="game-card" aria-label="Puzzle board">
-        <div class="game-head">
-          <div><div class="section-label">CURRENT RUN</div><div class="level-name">The warm-up <span class="chip">LEVEL 01</span></div></div>
-          <div class="move-stat"><span id="move-count">00</span><small>MOVES</small></div>
-        </div>
-        <div class="board-frame"><div id="board" class="board" role="grid" aria-label="7 by 7 puzzle grid"></div></div>
-        <div class="game-footer">
-          <div class="legend"><span class="legend-player"></span> YOU <span class="legend-exit"></span> EXIT</div>
-          <div id="status" class="status" aria-live="polite">Find the exit.</div>
-        </div>
-        <div class="touch-pad" aria-label="Touch movement controls">
-          <button class="touch up" data-move="up" aria-label="Move up">↑</button>
-          <button class="touch left" data-move="left" aria-label="Move left">←</button>
-          <button class="touch wait" data-move="wait" aria-label="Wait">WAIT</button>
-          <button class="touch right" data-move="right" aria-label="Move right">→</button>
-          <button class="touch down" data-move="down" aria-label="Move down">↓</button>
-        </div>
-        <div class="bottom-actions"><span>TIP: PLAN AHEAD. OR DON’T. I’M NOT YOUR COACH.</span><button id="restart" class="text-button">↺ Restart level</button></div>
-      </section>
+        <p id="god-line" class="god-line" aria-live="polite">Welcome to my perfectly reasonable maze.</p>
+      </div>
     </section>
-    <footer class="page-foot"><span>AFTERIMAGE <span class="muted">· A GAME ABOUT SECOND THOUGHTS</span></span><span>NO ACCOUNT. NO DRAMA. JUST WALLS.</span></footer>
+
+    <section class="stage" aria-label="Puzzle board">
+      <div class="board-wrap">
+        <div id="board" class="board" role="img" aria-label="Puzzle board">
+          <div id="cells" class="cells"></div>
+          <svg id="routes" class="routes" viewBox="0 0 7 7" aria-hidden="true"></svg>
+          <svg id="wires" class="wires" viewBox="0 0 7 7" aria-hidden="true"></svg>
+          <div id="actors" class="actors"></div>
+          <div id="fx" class="fx" aria-hidden="true"></div>
+        </div>
+        <div id="intro" class="level-intro" aria-hidden="true" hidden><span></span><strong></strong></div>
+        <div id="level-advance" class="clear-panel" hidden>
+          <p class="clear-title" id="clear-title">Level clear</p>
+          <p class="clear-stats" id="advance-copy"></p>
+          <button id="advance" type="button" class="btn btn-primary">Continue</button>
+        </div>
+      </div>
+      <ul class="legend" aria-label="Board key">
+        <li><i class="key key-you"></i>You</li>
+        <li><i class="key key-echo">1</i>Echo</li>
+        <li><i class="key key-switch">A</i>Switch</li>
+        <li><i class="key key-door"></i>Door</li>
+        <li><i class="key key-exit"></i>Exit</li>
+      </ul>
+    </section>
+
+    <section class="console" aria-label="Controls">
+      <div class="tape">
+        <div class="tape-head"><span>Echo tape</span><span id="echo-count">0 / 3 echoes</span></div>
+        <ul id="tracks" class="tracks"></ul>
+      </div>
+      <div class="controls">
+        <div class="pad" role="group" aria-label="Movement">
+          <button type="button" class="btn key-up" data-move="up" aria-label="Move up">↑</button>
+          <button type="button" class="btn key-wait" data-move="wait" aria-label="Wait one turn">Wait</button>
+          <button type="button" class="btn key-left" data-move="left" aria-label="Move left">←</button>
+          <button type="button" class="btn key-down" data-move="down" aria-label="Move down">↓</button>
+          <button type="button" class="btn key-right" data-move="right" aria-label="Move right">→</button>
+        </div>
+        <div class="actions" role="group" aria-label="Run controls">
+          <button id="loop" type="button" class="btn btn-loop" aria-keyshortcuts="L">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a8 8 0 1 1-1 6M4 4v5h5"/></svg>Loop
+          </button>
+          <button id="hint" type="button" class="btn" aria-keyshortcuts="H">Hint</button>
+          <button id="undo" type="button" class="btn" aria-keyshortcuts="Z Control+Z">Undo</button>
+          <button id="restart" type="button" class="btn" aria-keyshortcuts="R" aria-label="Restart level">Restart</button>
+        </div>
+      </div>
+      <p class="shortcut-hint">Keys: arrows or WASD, Space, L, Z, R, H, M</p>
+    </section>
   </main>
+
+  <!-- Victory -->
+  <section id="victory-screen" class="overlay victory-screen" aria-labelledby="victory-title" hidden>
+    <canvas class="ambient" aria-hidden="true"></canvas>
+    <div class="victory-layout">
+      <div class="orbit-space" aria-hidden="true"></div>
+      <h1 id="victory-title" class="logo logo-small" data-text="Loop broken">Loop broken<span aria-hidden="true" data-text="Loop broken"></span></h1>
+      <p class="victory-god">“You escaped. How inconveniently impressive.”</p>
+      <table class="stats">
+        <caption class="sr-only">Your winning run for each level</caption>
+        <thead><tr><th scope="col">Level</th><th scope="col">Moves</th><th scope="col">Echoes</th><th scope="col">Hints</th></tr></thead>
+        <tbody id="stats-body"></tbody>
+        <tfoot><tr><th scope="row">Total</th><td id="total-moves"></td><td id="total-echoes"></td><td id="total-hints"></td></tr></tfoot>
+      </table>
+      <div class="start-actions">
+        <button id="replay" type="button" class="btn btn-primary play">Play again</button>
+        <button id="share" type="button" class="btn play">Copy result</button>
+      </div>
+      <p id="share-text" class="share-text" role="status"></p>
+    </div>
+  </section>
+  <noscript><p class="noscript">AFTERIMAGE needs JavaScript to run.</p></noscript>
 </body>
 </html>

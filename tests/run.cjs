@@ -1,0 +1,11 @@
+const fs=require('node:fs');
+const vm=require('node:vm');
+const results={children:[],append(item){this.children.push(item);},after(item){this.summary=item;}};
+const document={querySelector(selector){return selector==='#results'?results:null;},createElement(){return {className:'',textContent:''};}};
+const window={};
+const context=vm.createContext({window,document,JSON,Error,Math});
+vm.runInContext(fs.readFileSync('src/logic.js','utf8'),context,{filename:'src/logic.js'});
+vm.runInContext(fs.readFileSync('src/tests.js','utf8'),context,{filename:'src/tests.js'});
+for(const test of results.children)console.log(test.textContent);
+console.log(results.summary.textContent);
+if(results.summary.className==='fail')process.exitCode=1;
