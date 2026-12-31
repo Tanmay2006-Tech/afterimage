@@ -4,7 +4,7 @@ const Logic = window.AfterimageLogic, Fx = window.AfterimageFx;
 const { LEVELS, MAX_ECHOES, createGame, step, loop, undo, restart, nextLevel, switchOpenIds } = Logic;
 const $ = selector => document.querySelector(selector);
 
-const app = $('#app'), board = $('#board'), cellLayer = $('#cells'), wires = $('#wires'), actorLayer = $('#actors'), fxLayer = $('#fx');
+const app = $('#app'), board = $('#board'), cellLayer = $('#cells'), wires = $('#wires'), actorLayer = $('#actors'), fxLayer = $('#fx'), loadingScreen = $('#loading-screen');
 const moveCount = $('#move-count'), echoCount = $('#echo-count'), statusLine = $('#status'), godBox = $('#god'), godLine = $('#god-line');
 const loopButton = $('#loop'), undoButton = $('#undo'), muteButton = $('#mute');
 const advancePanel = $('#level-advance'), advanceButton = $('#advance'), intro = $('#intro');
@@ -353,6 +353,11 @@ function renderDemo(){const [title,copy]=demoSteps[demoIndex];$('#tutorial-count
 function openDemo(){demoIndex=0;renderDemo();tutorialScreen.hidden=false;$('#tutorial-next').focus({preventScroll:true});}
 function closeDemo(){tutorialScreen.hidden=true;$('#tutorial-open').focus({preventScroll:true});}
 const overlayOpen = () => !startScreen.classList.contains('dismissed') || !victoryScreen.hidden || !tutorialScreen.hidden;
+let loadingDismissed = false;
+function dismissLoading(){if(loadingDismissed)return;loadingDismissed=true;loadingScreen.classList.add('finished');setTimeout(()=>loadingScreen.remove(),520);}
+const loadingLogo = loadingScreen.querySelector('.loading-logo');
+Promise.all([document.fonts?.ready, Promise.resolve(loadingLogo.decode?.()).catch(()=>undefined)]).then(()=>setTimeout(dismissLoading,380));
+setTimeout(dismissLoading,2200);
 
 /* ---------- Player actions ---------- */
 function move(action) {

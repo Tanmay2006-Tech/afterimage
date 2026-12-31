@@ -15,6 +15,13 @@
   <script defer src="./src/sound.js"></script>
 </head>
 <body class="game">
+  <section id="loading-screen" class="loading-screen" aria-label="Loading AFTERIMAGE">
+    <div class="loading-core">
+      <img src="./assets/afterimage-logo.png" alt="" class="loading-logo">
+      <p class="loading-line">Waking the echoes<span aria-hidden="true">…</span></p>
+      <div class="loading-track" role="progressbar" aria-label="Loading game"><i></i></div>
+    </div>
+  </section>
   <!-- Title screen -->
   <section id="start-screen" class="overlay title-screen" aria-labelledby="start-title">
     <canvas class="ambient" aria-hidden="true"></canvas>
