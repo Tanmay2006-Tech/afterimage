@@ -25,6 +25,9 @@ function ambient(overlay) {
     if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) { canvas.width = width * dpr; canvas.height = height * dpr; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
+    // The supplied logo already depicts the loop and echoes. Keep the title and
+    // victory marks clean instead of drawing a second puzzle over the artwork.
+    if (anchor.querySelector('.brand-logo')) return;
     const box = anchor.getBoundingClientRect();
     const tile = Math.min(box.width / 6, box.height / 4);
     const left = box.left + (box.width - tile * 6) / 2, top = box.top + (box.height - tile * 4) / 2;
