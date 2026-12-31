@@ -1,6 +1,6 @@
 # AFTERIMAGE
 
-An original neon grid puzzle about outsmarting a smug god and your own past. The project uses plain HTML, CSS, and vanilla JavaScript with no dependencies and no external requests. Two open-source fonts are bundled in `fonts/` (SIL Open Font License, licence files alongside).
+An original neon grid puzzle about outsmarting a smug god and your own past. Created with ChatGPT. The project uses plain HTML, CSS, and vanilla JavaScript with no dependencies and no external requests. Two open-source fonts are bundled in `fonts/` (SIL Open Font License, licence files alongside).
 
 ## Play locally
 
@@ -12,7 +12,8 @@ Open `index.html`, or serve the project root with `python -m http.server 8000` a
 - Space: wait
 - L: loop (also an on-screen button)
 - Z or Ctrl+Z: undo
-- Touch or mouse: on-screen arrows, Wait, Loop, Undo and Restart
+- Keyboard-only play: arrows/WASD, Space, L, Z, R, H and M. No mouse is needed.
+- Touch devices: swipe the board or use on-screen controls
 - R: restart the current level
 - H or the Hint button: the next step of one solving route
 - Swipe on the board (touch screens) to move
